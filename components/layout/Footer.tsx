@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { Zap, Coffee } from 'lucide-react';
 import { TOOLS } from '../../constants';
 
 const Footer: React.FC = () => {
@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
                 </ul>
               </div>
             </div>
-            <div className="md:grid md:grid-cols-1 md:gap-8">
+            <div className="md:grid md:grid-cols-2 md:gap-8">
               <div>
                 <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Legal</h3>
                 <ul className="mt-4 space-y-4">
@@ -59,6 +59,22 @@ const Footer: React.FC = () => {
                       Terms
                     </Link>
                   </li>
+                </ul>
+              </div>
+              <div className="mt-12 md:mt-0">
+                <h3 className="text-sm font-semibold text-gray-400 tracking-wider uppercase">Support Us</h3>
+                <ul className="mt-4 space-y-4">
+                    <li>
+                        <a 
+                            href="https://www.buymeacoffee.com/yourusername" 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="inline-flex items-center text-base text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white group"
+                        >
+                            <Coffee className="h-5 w-5 mr-2 text-yellow-600 group-hover:scale-110 transition-transform" />
+                            <span>Buy us a coffee (₹149)</span>
+                        </a>
+                    </li>
                 </ul>
               </div>
             </div>

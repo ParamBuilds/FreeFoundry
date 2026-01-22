@@ -27,6 +27,8 @@ const LinkInBioBuilderPage: React.FC = () => {
   const [bio, setBio] = useState('A short and sweet bio about you!');
   const [links, setLinks] = useState<BioLink[]>([{id: crypto.randomUUID(), title: 'My Awesome Link', url: 'https://example.com'}]);
   const [theme, setTheme] = useState<keyof typeof themes>('light');
+  const [errors, setErrors] = useState<{ name?: string; links?: Record<string, string> }>({});
+
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -44,6 +46,34 @@ const LinkInBioBuilderPage: React.FC = () => {
   
   const updateLink = (id: string, field: 'title' | 'url', value: string) => {
     setLinks(links.map(link => link.id === id ? {...link, [field]: value} : link));
+    if (field === 'url' && errors.links?.[id]) {
+      validateLinkUrl(id, value);
+    }
+  };
+  
+  const validateProfileName = () => {
+    if (!name.trim()) {
+      setErrors(prev => ({ ...prev, name: 'Display name cannot be empty.' }));
+    } else {
+      setErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors.name;
+        return newErrors;
+      });
+    }
+  };
+
+  const validateLinkUrl = (id: string, url: string) => {
+    try {
+      if (url) new URL(url);
+      setErrors(prev => {
+          const newLinkErrors = { ...prev.links };
+          delete newLinkErrors[id];
+          return { ...prev, links: newLinkErrors };
+      });
+    } catch (_) {
+        setErrors(prev => ({ ...prev, links: { ...prev.links, [id]: 'Please enter a valid URL.' } }));
+    }
   };
 
   return (
@@ -67,7 +97,10 @@ const LinkInBioBuilderPage: React.FC = () => {
                     </label>
                   </div>
                   <div className="flex-grow space-y-2">
-                    <Input label="Display Name" value={name} onChange={e => setName(e.target.value)} />
+                    <div>
+                      <Input label="Display Name" value={name} onChange={e => setName(e.target.value)} onBlur={validateProfileName} />
+                      {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+                    </div>
                     <Input label="Bio" value={bio} onChange={e => setBio(e.target.value)} />
                   </div>
                </div>
@@ -76,10 +109,18 @@ const LinkInBioBuilderPage: React.FC = () => {
               <h3 className="text-xl font-bold mb-4">Links</h3>
               <div className="space-y-4">
                 {links.map((link) => (
-                    <div key={link.id} className="flex gap-2 items-center">
-                        <Input placeholder="Link Title" value={link.title} onChange={e => updateLink(link.id, 'title', e.target.value)} className="flex-grow"/>
-                        <Input placeholder="https://example.com" value={link.url} onChange={e => updateLink(link.id, 'url', e.target.value)} className="flex-grow"/>
-                        <Button variant="ghost" size="sm" onClick={() => removeLink(link.id)}><Trash2 size={16}/></Button>
+                    <div key={link.id} className="grid grid-cols-[1fr,1fr,auto] gap-2 items-start">
+                        <Input placeholder="Link Title" value={link.title} onChange={e => updateLink(link.id, 'title', e.target.value)} />
+                        <div>
+                          <Input 
+                            placeholder="https://example.com" 
+                            value={link.url} 
+                            onChange={e => updateLink(link.id, 'url', e.target.value)}
+                            onBlur={(e) => validateLinkUrl(link.id, e.target.value)}
+                          />
+                          {errors.links?.[link.id] && <p className="text-red-500 text-xs mt-1">{errors.links[link.id]}</p>}
+                        </div>
+                        <Button variant="ghost" size="sm" onClick={() => removeLink(link.id)} className="mt-1"><Trash2 size={16}/></Button>
                     </div>
                 ))}
               </div>

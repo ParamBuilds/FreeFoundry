@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { Code, FileText, Bot, FileSignature, Link2, Activity } from 'lucide-react';
 import PageWrapper from '../components/ui/PageWrapper';
 import Card from '../components/ui/Card';
+import AnimatedHeading from '../components/ui/AnimatedHeading';
 
 const chartData = [
   { name: 'SEO', usage: 12 },
@@ -26,12 +27,18 @@ const DashboardPage: React.FC = () => {
     <PageWrapper>
       <div className="bg-gray-50 dark:bg-black">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <h1 className="text-4xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-            Dashboard
-          </h1>
-          <p className="mt-2 text-lg text-gray-600 dark:text-gray-400">
-            Welcome back! Here's an overview of your activity.
-          </p>
+          <AnimatedHeading 
+            tag="h1"
+            text="Dashboard"
+            className="text-4xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-5xl"
+          />
+          <AnimatedHeading
+            tag="p"
+            text="Welcome back! Here's an overview of your activity."
+            className="mt-2 text-lg text-gray-600 dark:text-gray-400"
+            delay={0.5}
+            stagger={0.01}
+          />
         </div>
       </div>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -44,7 +51,7 @@ const DashboardPage: React.FC = () => {
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <Card className="lg:col-span-2">
-            <h2 className="text-2xl font-bold mb-4">Tool Usage</h2>
+            <AnimatedHeading text="Tool Usage" className="text-2xl font-bold mb-4" />
             <div style={{ width: '100%', height: 300 }}>
               <ResponsiveContainer>
                 <BarChart data={chartData}>
@@ -66,7 +73,7 @@ const DashboardPage: React.FC = () => {
             </div>
           </Card>
            <Card>
-                <h2 className="text-2xl font-bold mb-4 flex items-center"><Activity size={24} className="mr-2"/> Recent Activity</h2>
+                <AnimatedHeading text="Recent Activity" className="text-2xl font-bold mb-4 flex items-center" />
                 <ul className="space-y-4">
                     {recentActivity.map((activity, i) => (
                         <motion.li 

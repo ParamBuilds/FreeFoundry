@@ -1,9 +1,11 @@
+
 import React from 'react';
 import { Link } from 'react-router-dom';
 // Fix: Import Variants type from framer-motion
 import { motion, Variants } from 'framer-motion';
 import { TOOLS } from '../../constants';
 import Card from '../ui/Card';
+import AnimatedHeading from '../ui/AnimatedHeading';
 
 const ToolShowcase: React.FC = () => {
   const containerVariants = {
@@ -33,12 +35,17 @@ const ToolShowcase: React.FC = () => {
     <section id="tools" className="py-20 sm:py-32 bg-white dark:bg-gray-900">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="text-3xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Everything you need to get ahead.
-          </h2>
-          <p className="mt-4 text-lg text-gray-600 dark:text-gray-400">
-            From SEO to legal docs, we've got you covered. All tools are 100% free and open-source.
-          </p>
+          <AnimatedHeading 
+            text="Everything you need to get ahead."
+            className="text-3xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-4xl"
+          />
+          <AnimatedHeading
+            tag="p"
+            text="From SEO to legal docs, we've got you covered. All tools are 100% free and open-source."
+            className="mt-4 text-lg text-gray-600 dark:text-gray-400"
+            delay={0.5}
+            stagger={0.01}
+          />
         </div>
         <motion.div
           className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-3"

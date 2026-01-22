@@ -5,6 +5,7 @@ import { AnimatePresence } from 'framer-motion';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
+import GlobalEffects from './components/ui/GlobalEffects';
 
 const HomePage = lazy(() => import('./pages/HomePage'));
 const SeoMetaGeneratorPage = lazy(() => import('./pages/tools/SeoMetaGeneratorPage'));
@@ -19,6 +20,7 @@ const PageLayout = () => {
   const location = useLocation();
   return (
     <div className="min-h-screen flex flex-col font-sans bg-gray-50 dark:bg-black text-gray-900 dark:text-gray-100 transition-colors duration-300">
+      <GlobalEffects />
       <Header />
       <main className="flex-grow">
         <Suspense fallback={<div className="flex justify-center items-center h-screen">Loading...</div>}>

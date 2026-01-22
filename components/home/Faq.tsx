@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
+import AnimatedHeading from '../ui/AnimatedHeading';
 
 const faqs = [
   {
@@ -72,9 +73,10 @@ const Faq: React.FC = () => {
     <section className="bg-white dark:bg-gray-900 py-20 sm:py-32">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl text-center">
-          <h2 className="text-3xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-4xl">
-            Frequently Asked Questions
-          </h2>
+          <AnimatedHeading 
+            text="Frequently Asked Questions"
+            className="text-3xl font-bold font-display tracking-tight text-gray-900 dark:text-white sm:text-4xl"
+          />
         </div>
         <div className="mx-auto mt-16 max-w-2xl">
           <dl className="space-y-6">

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { jsPDF } from 'jspdf';
 import 'jspdf-autotable';
@@ -9,14 +10,16 @@ import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 import type { InvoiceItem } from '../../types';
 
-// Fix: Remove module augmentation and define a local interface for jsPDF with autoTable plugin
-interface jsPDFWithAutoTable extends jsPDF {
+// Fix: Use a type intersection to correctly add properties to the jsPDF instance type,
+// which resolves errors where standard jsPDF methods were not found.
+type jsPDFWithAutoTable = jsPDF & {
   autoTable: (options: any) => jsPDFWithAutoTable;
   lastAutoTable: {
     finalY: number;
   };
-}
+};
 
+const CURRENCY_SYMBOL = '₹';
 
 const InvoiceGeneratorPage: React.FC = () => {
     const [invoiceNumber, setInvoiceNumber] = useState('INV-001');
@@ -26,6 +29,8 @@ const InvoiceGeneratorPage: React.FC = () => {
     const [dueDate, setDueDate] = useState('');
     const [items, setItems] = useState<InvoiceItem[]>([{ id: crypto.randomUUID(), description: '', quantity: 1, price: 0 }]);
     const [tax, setTax] = useState(0);
+    const [errors, setErrors] = useState<{ clientName?: string; clientEmail?: string; items?: Record<string, string> }>({});
+
 
     const handleAddItem = () => {
         setItems([...items, { id: crypto.randomUUID(), description: '', quantity: 1, price: 0 }]);
@@ -43,8 +48,45 @@ const InvoiceGeneratorPage: React.FC = () => {
     const taxAmount = (subtotal * tax) / 100;
     const total = subtotal + taxAmount;
 
+    const validateForm = () => {
+        const newErrors: { clientName?: string; clientEmail?: string; items?: Record<string, string> } = {};
+        if (!clientName.trim()) {
+            newErrors.clientName = 'Client name is required.';
+        }
+        if (clientEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+            newErrors.clientEmail = 'Please enter a valid email address.';
+        }
+    
+        const itemErrors: Record<string, string> = {};
+        items.forEach(item => {
+            let message = '';
+            if (!item.description.trim()) {
+                message += 'Description is required. ';
+            }
+            if (item.quantity <= 0) {
+                message += 'Quantity must be > 0. ';
+            }
+            if (item.price < 0) {
+                message += 'Price cannot be negative.';
+            }
+            if (message) {
+                itemErrors[item.id] = message.trim();
+            }
+        });
+    
+        if (Object.keys(itemErrors).length > 0) {
+            newErrors.items = itemErrors;
+        }
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
     const generatePdf = () => {
-        // Fix: Cast jsPDF instance to the extended interface
+        if (!validateForm()) {
+            return;
+        }
+
         const doc = new jsPDF() as jsPDFWithAutoTable;
         
         doc.setFontSize(22);
@@ -64,7 +106,7 @@ const InvoiceGeneratorPage: React.FC = () => {
         doc.text(clientEmail, 14, 68);
 
         const tableColumn = ["Description", "Quantity", "Price", "Amount"];
-        const tableRows = items.map(item => [item.description, item.quantity, `$${item.price.toFixed(2)}`, `$${(item.quantity * item.price).toFixed(2)}`]);
+        const tableRows = items.map(item => [item.description, item.quantity, `${CURRENCY_SYMBOL}${item.price.toFixed(2)}`, `${CURRENCY_SYMBOL}${(item.quantity * item.price).toFixed(2)}`]);
         
         doc.autoTable({
             head: [tableColumn],
@@ -72,13 +114,12 @@ const InvoiceGeneratorPage: React.FC = () => {
             startY: 80,
         });
 
-        // Fix: Access lastAutoTable directly on the typed doc instance
         const finalY = doc.lastAutoTable.finalY;
         doc.setFontSize(12);
-        doc.text(`Subtotal: $${subtotal.toFixed(2)}`, 14, finalY + 10);
-        doc.text(`Tax (${tax}%): $${taxAmount.toFixed(2)}`, 14, finalY + 17);
+        doc.text(`Subtotal: ${CURRENCY_SYMBOL}${subtotal.toFixed(2)}`, 14, finalY + 10);
+        doc.text(`Tax (${tax}%): ${CURRENCY_SYMBOL}${taxAmount.toFixed(2)}`, 14, finalY + 17);
         doc.setFont('helvetica', 'bold');
-        doc.text(`Total: $${total.toFixed(2)}`, 14, finalY + 24);
+        doc.text(`Total: ${CURRENCY_SYMBOL}${total.toFixed(2)}`, 14, finalY + 24);
 
         doc.save(`invoice-${invoiceNumber}.pdf`);
     };
@@ -101,7 +142,9 @@ const InvoiceGeneratorPage: React.FC = () => {
                 <div>
                     <h2 className="text-xl font-semibold mb-2">Bill To:</h2>
                     <Input placeholder="Client Name" value={clientName} onChange={e => setClientName(e.target.value)} className="mb-2"/>
+                    {errors.clientName && <p className="text-red-500 text-sm">{errors.clientName}</p>}
                     <Input placeholder="Client Email" value={clientEmail} onChange={e => setClientEmail(e.target.value)}/>
+                    {errors.clientEmail && <p className="text-red-500 text-sm mt-1">{errors.clientEmail}</p>}
                 </div>
                 <div className="text-right">
                     <div className="flex justify-end items-center mb-2">
@@ -133,12 +176,15 @@ const InvoiceGeneratorPage: React.FC = () => {
                     </thead>
                     <tbody>
                         {items.map(item => (
-                            <tr key={item.id} className="border-b dark:border-gray-700">
-                                <td className="p-2"><Input value={item.description} onChange={e => handleItemChange(item.id, 'description', e.target.value)} placeholder="Service or product" /></td>
-                                <td className="p-2"><Input type="number" value={item.quantity} onChange={e => handleItemChange(item.id, 'quantity', Number(e.target.value))} className="text-center" /></td>
-                                <td className="p-2"><Input type="number" value={item.price} onChange={e => handleItemChange(item.id, 'price', Number(e.target.value))} className="text-right" /></td>
-                                <td className="p-2 text-right">${(item.quantity * item.price).toFixed(2)}</td>
-                                <td className="p-2 text-center">
+                            <tr key={item.id}>
+                                <td className="p-2 align-top">
+                                  <Input value={item.description} onChange={e => handleItemChange(item.id, 'description', e.target.value)} placeholder="Service or product" />
+                                  {errors.items?.[item.id] && <p className="text-red-500 text-xs mt-1">{errors.items[item.id]}</p>}
+                                </td>
+                                <td className="p-2 align-top"><Input type="number" value={item.quantity} onChange={e => handleItemChange(item.id, 'quantity', Number(e.target.value))} className="text-center" /></td>
+                                <td className="p-2 align-top"><Input type="number" value={item.price} onChange={e => handleItemChange(item.id, 'price', Number(e.target.value))} className="text-right" /></td>
+                                <td className="p-2 text-right align-top">{CURRENCY_SYMBOL}{(item.quantity * item.price).toFixed(2)}</td>
+                                <td className="p-2 text-center align-top">
                                     <Button variant="ghost" size="sm" onClick={() => handleRemoveItem(item.id)}><Trash2 size={16} /></Button>
                                 </td>
                             </tr>
@@ -151,13 +197,13 @@ const InvoiceGeneratorPage: React.FC = () => {
             {/* Totals */}
             <div className="flex justify-end mt-8">
                 <div className="w-full max-w-xs space-y-2">
-                    <div className="flex justify-between"><span>Subtotal</span><span>${subtotal.toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span>Subtotal</span><span>{CURRENCY_SYMBOL}{subtotal.toFixed(2)}</span></div>
                      <div className="flex justify-between items-center">
                         <span>Tax (%)</span>
                         <Input type="number" value={tax} onChange={e => setTax(Number(e.target.value))} className="w-20 text-right"/>
                     </div>
-                    <div className="flex justify-between"><span>Tax Amount</span><span>${taxAmount.toFixed(2)}</span></div>
-                    <div className="flex justify-between font-bold text-xl border-t dark:border-gray-700 pt-2"><span>Total</span><span>${total.toFixed(2)}</span></div>
+                    <div className="flex justify-between"><span>Tax Amount</span><span>{CURRENCY_SYMBOL}{taxAmount.toFixed(2)}</span></div>
+                    <div className="flex justify-between font-bold text-xl border-t dark:border-gray-700 pt-2"><span>Total</span><span>{CURRENCY_SYMBOL}{total.toFixed(2)}</span></div>
                 </div>
             </div>
 
