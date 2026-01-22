@@ -1,0 +1,5 @@
+{
+  "name": "FreeFoundry",
+  "description": "A production-ready multi-tool micro-SaaS website offering a suite of free tools for builders, including an SEO meta tag generator, resume ATS analyzer, privacy policy generator, invoice generator, and a link-in-bio builder.",
+  "requestFramePermissions": []
+}
